@@ -78,12 +78,32 @@ function getInitialBranch(currentUser) {
   return null
 }
 
+function isPortfolioEntry() {
+  if (typeof window === "undefined") return false
+  const params = new URLSearchParams(window.location.search)
+  const fromParam = (params.get("from") || params.get("source") || "").toLowerCase()
+  const showcaseParam = (params.get("showcase") || "").toLowerCase()
+  const referrer = (document.referrer || "").toLowerCase()
+  const isPortfolioReferrer =
+    referrer.includes("portfolio") ||
+    referrer.includes("joshuaparungao") ||
+    referrer.includes("joshua-parungao")
+
+  return (
+    fromParam === "portfolio" ||
+    showcaseParam === "1" ||
+    showcaseParam === "true" ||
+    isPortfolioReferrer
+  )
+}
+
 function App() {
   const demoPaySessionId =
     typeof window !== "undefined"
       ? new URLSearchParams(window.location.search).get("demoPay")
       : null
 
+  const [fromPortfolio] = useState(() => isPortfolioEntry())
   const [user, setUser] = useState(() => getUser())
   const [activePage, setActivePage] = useState(() => {
     const cachedUser = getUser()
@@ -98,7 +118,7 @@ function App() {
   const [omniPreviewQuotation, setOmniPreviewQuotation] = useState(null)
   const [omniPreviewSale, setOmniPreviewSale] = useState(null)
   const [pageContext, setPageContext] = useState(null)
-  const [showLogin, setShowLogin] = useState(false)
+  const [showLogin, setShowLogin] = useState(() => !isPortfolioEntry())
 
   // Global Ctrl + K / Cmd + K shortcut listener
   useEffect(() => {
@@ -311,7 +331,7 @@ function App() {
     setUser(null)
     setSelectedBranch(null)
     setActivePage("pos")
-    setShowLogin(false)
+    setShowLogin(!fromPortfolio)
   }
 
   const renderPage = () => {
@@ -532,10 +552,15 @@ function App() {
   }
 
   if (!user) {
-    if (!showLogin) {
+    if (fromPortfolio && !showLogin) {
       return <LandingPage onGoToLogin={() => setShowLogin(true)} />
     }
-    return <LoginPage onLogin={handleLogin} onBack={() => setShowLogin(false)} />
+    return (
+      <LoginPage
+        onLogin={handleLogin}
+        onBack={fromPortfolio ? () => setShowLogin(false) : undefined}
+      />
+    )
   }
 
   if (needsBranchChooser(user, selectedBranch)) {
