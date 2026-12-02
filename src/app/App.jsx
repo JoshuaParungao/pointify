@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useState } from "react"
 import MainLayout from "../layouts/MainLayout"
 import LoginPage from "../pages/auth/LoginPage"
 import LandingPage from "../pages/landing/LandingPage"
+import DemoPayPage from "../pages/paymongo/DemoPayPage"
 import BranchChooserPage from "../pages/branches/BranchChooserPage"
 import PagePlaceholder from "../pages/PagePlaceholder"
 import {
@@ -78,6 +79,11 @@ function getInitialBranch(currentUser) {
 }
 
 function App() {
+  const demoPaySessionId =
+    typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search).get("demoPay")
+      : null
+
   const [user, setUser] = useState(() => getUser())
   const [activePage, setActivePage] = useState(() => {
     const cachedUser = getUser()
@@ -506,6 +512,10 @@ function App() {
         description="This module is unavailable for the current session. Return to the dashboard or choose another module."
       />
     )
+  }
+
+  if (demoPaySessionId) {
+    return <DemoPayPage sessionId={demoPaySessionId} />
   }
 
   if (isCheckingSession) {
