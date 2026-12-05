@@ -53,8 +53,49 @@ function formatAction(action) {
 
 function formatDescription(desc) {
   if (!desc) return "—"
+  let text = String(desc)
+
+  // Clean legacy technical PayMongo webhook/payment descriptions into friendly text
+  const legacyWebhookMatch = text.match(
+    /^Received PayMongo webhook \(([^)]+)\)(?: — (₱[\d,.]+))? via ([A-Z_]+)(?: \[Session: [^\]]+\])?$/i
+  )
+  if (legacyWebhookMatch) {
+    const [, rawEvent, amt, rawMethod] = legacyWebhookMatch
+    const methodLabels = {
+      GCASH: "GCash",
+      PAYMAYA: "Maya",
+      MAYA: "Maya",
+      CARD: "Credit/Debit Card",
+      QRPH: "QR Ph",
+      GRAB_PAY: "GrabPay",
+      DOB: "Online Banking",
+      PAYMONGO: "PayMongo",
+    }
+    const method = methodLabels[rawMethod.toUpperCase()] || rawMethod
+    if (rawEvent.toLowerCase().includes("paid")) {
+      return amt
+        ? `PayMongo payment confirmed: ${amt} received via ${method}.`
+        : `PayMongo payment confirmed via ${method}.`
+    }
+    if (rawEvent.toLowerCase().includes("failed")) {
+      return amt
+        ? `PayMongo payment attempt failed for ${amt} via ${method}.`
+        : `PayMongo payment attempt failed via ${method}.`
+    }
+    return `PayMongo payment update received via ${method}.`
+  }
+
+  const legacyVerifiedMatch = text.match(
+    /^Verified PayMongo checkout payment — (₱[\d,.]+) via ([A-Z_]+) \(Session: [^)]+\)$/i
+  )
+  if (legacyVerifiedMatch) {
+    const [, amt, rawMethod] = legacyVerifiedMatch
+    const method = rawMethod.toUpperCase() === "GCASH" ? "GCash" : rawMethod.toUpperCase() === "PAYMAYA" ? "Maya" : rawMethod
+    return `PayMongo payment verified: ${amt} paid via ${method}.`
+  }
+
   // Clean any uppercase words with underscores into clean title words with spaces (e.g. BOARD_LEVEL_REPAIR -> Board Level Repair, SERVICE_COMPLETED -> Service Completed)
-  let text = String(desc).replace(/\b[A-Z]{2,}(?:_[A-Z0-9]+)+\b/g, (match) => {
+  text = text.replace(/\b[A-Z]{2,}(?:_[A-Z0-9]+)+\b/g, (match) => {
     return match
       .replace(/_/g, " ")
       .toLowerCase()
