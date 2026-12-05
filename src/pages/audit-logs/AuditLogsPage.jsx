@@ -40,8 +40,15 @@ function formatRole(role) {
     .join(" ")
 }
 
+const ACTION_LABELS = {
+  PAYMONGO_WEBHOOK_PAID: "PayMongo Payment Confirmed",
+  PAYMONGO_WEBHOOK_RECEIVED: "PayMongo Payment Update",
+  PAYMONGO_PAYMENT_VERIFIED: "PayMongo Payment Verified",
+}
+
 function formatAction(action) {
   if (!action) return "Activity"
+  if (ACTION_LABELS[action]) return ACTION_LABELS[action]
   return String(action)
     .replace(/_/g, " ")
     .toLowerCase()
