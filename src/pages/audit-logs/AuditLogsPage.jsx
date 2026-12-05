@@ -103,6 +103,8 @@ function formatEntityType(entity) {
     IncentiveProgramRuleVersion: "Incentive Program Rule",
     IncentiveAccountConfigVersion: "Incentive Account Config",
     IncentiveProgramScheduleVersion: "Incentive Schedule",
+    PayMongoWebhook: "PayMongo Webhook",
+    PayMongoPayment: "PayMongo Payment",
   }
   if (entityMap[entity]) return entityMap[entity]
   return String(entity)
